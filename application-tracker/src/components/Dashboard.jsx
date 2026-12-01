@@ -33,7 +33,7 @@ export default function Dashboard({
         subtitle="A quick overview of your job search."
         action={
           <button type="button" className="btn-primary" onClick={onAdd}>
-            + Add Application
+            + Add application
           </button>
         }
       />

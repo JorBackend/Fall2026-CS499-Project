@@ -50,7 +50,6 @@ export default function CalendarView({
   const [selectedDate, setSelectedDate] = useState(() => focusedEvent?.date ?? toISODate(today))
   const [selectedEventId, setSelectedEventId] = useState(focusedEventId ?? null)
   const [mode, setMode] = useState('month')
-  const [showAllEvents, setShowAllEvents] = useState(false)
   const [expandedDay, setExpandedDay] = useState(null)
   const detailRef = useRef(null)
 
@@ -76,15 +75,19 @@ export default function CalendarView({
   const monthEvents = events
     .filter((event) => isSameMonth(parseISODate(event.date), cursor))
     .sort((a, b) => eventDateTime(a) - eventDateTime(b))
-  const agenda = (showAllEvents ? [...events] : events.filter((event) => isUpcoming(event, today))).sort(
-    (a, b) => eventDateTime(a) - eventDateTime(b),
-  )
-  const selectedDayEvents = events.filter((event) => event.date === selectedDate)
+  const selectedDayEvents = events
+    .filter((event) => event.date === selectedDate)
+    .sort((a, b) => eventDateTime(a) - eventDateTime(b))
 
   function selectDay(date) {
     const iso = toISODate(date)
     setSelectedDate(iso)
     if (!isSameMonth(date, cursor)) setCursor(startOfMonth(date))
+    const dayEvents = events.filter((event) => event.date === iso)
+    setSelectedEventId((current) => {
+      if (dayEvents.some((event) => event.id === current)) return current
+      return dayEvents.length === 1 ? dayEvents[0].id : null
+    })
   }
 
   function selectEvent(event) {
@@ -146,10 +149,7 @@ export default function CalendarView({
               <button
                 type="button"
                 className="pill"
-                onClick={() => {
-                  setCursor(startOfMonth(today))
-                  setSelectedDate(todayKey)
-                }}
+                onClick={() => selectDay(today)}
               >
                 Today
               </button>
@@ -254,14 +254,18 @@ export default function CalendarView({
 
         <aside className="panel agenda-panel">
           <div className="agenda-heading">
-            <h2>Upcoming events</h2>
-            <p>Your next interviews and reminders</p>
+            <h2>{formatLongDate(selectedDate)}</h2>
+            <p>
+              {selectedDayEvents.length === 0
+                ? 'Nothing scheduled'
+                : `${selectedDayEvents.length} event${selectedDayEvents.length === 1 ? '' : 's'}`}
+            </p>
           </div>
           <div className="agenda-list">
-            {agenda.length === 0 ? (
-              <p className="empty">Nothing coming up. Add an interview or follow-up.</p>
+            {selectedDayEvents.length === 0 ? (
+              <p className="empty">Nothing on this day. Add an interview or follow-up.</p>
             ) : (
-              agenda.map((event) => {
+              selectedDayEvents.map((event) => {
                 const application = applications.find((item) => item.id === event.applicationId)
                 const badge = formatMonthBadge(event.date)
                 const dueSoon = settings.emailReminders && isDueSoon(event, today, settings.reminderLeadDays)
@@ -295,8 +299,15 @@ export default function CalendarView({
             )}
           </div>
           <div className="panel-footer">
-            <button type="button" className="link-button" onClick={() => setShowAllEvents((current) => !current)}>
-              {showAllEvents ? 'Show upcoming only' : 'View all events →'}
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => {
+                setCursor(startOfMonth(today))
+                selectDay(today)
+              }}
+            >
+              Back to today
             </button>
           </div>
         </aside>
@@ -305,8 +316,8 @@ export default function CalendarView({
       <div className="hint-bar">
         <p>
           {selectedDayEvents.length > 0
-            ? `${formatLongDate(selectedDate)} has ${selectedDayEvents.length} event${selectedDayEvents.length === 1 ? '' : 's'}. Select one to update its status.`
-            : 'Select a calendar event to view its details or update its status.'}
+            ? 'Select an event on the right to update its status.'
+            : 'This day is open. Add an interview or follow-up.'}
         </p>
         <button type="button" className="link-button" onClick={() => onAddEvent(selectedDate)}>
           Add event on {formatShortDate(selectedDate)}

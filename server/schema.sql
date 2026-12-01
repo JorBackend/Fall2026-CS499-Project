@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS applications (
+  id SERIAL PRIMARY KEY,
+  company TEXT NOT NULL,
+  title TEXT NOT NULL,
+  location TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT '',
+  employment_type TEXT NOT NULL,
+  date_applied DATE NOT NULL,
+  status TEXT NOT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS events (
+  id SERIAL PRIMARY KEY,
+  application_id INTEGER NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  title TEXT NOT NULL,
+  event_date DATE NOT NULL,
+  event_time TEXT NOT NULL DEFAULT '',
+  medium TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  completed BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  display_name TEXT NOT NULL DEFAULT '',
+  email_reminders BOOLEAN NOT NULL DEFAULT TRUE,
+  reminder_lead_days INTEGER NOT NULL DEFAULT 1,
+  show_closed_applications BOOLEAN NOT NULL DEFAULT TRUE
+);

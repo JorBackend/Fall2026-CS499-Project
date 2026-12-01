@@ -95,8 +95,9 @@ export default function ApplicationDetails({
                 type="button"
                 className="btn-secondary"
                 disabled={unchanged}
-                onClick={() => {
-                  onSaveNotes(notes.trim())
+                onClick={async () => {
+                  const saved = await onSaveNotes(notes.trim())
+                  if (saved === false) return
                   setNotes(notes.trim())
                   setJustSaved(true)
                 }}
@@ -168,8 +169,9 @@ export default function ApplicationDetails({
             type="button"
             className="btn-secondary"
             disabled={!followUpDate}
-            onClick={() => {
-              onScheduleFollowUp(followUpDate)
+            onClick={async () => {
+              const saved = await onScheduleFollowUp(followUpDate)
+              if (saved === false) return
               setFollowUpDate('')
             }}
           >

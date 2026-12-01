@@ -15,7 +15,7 @@ function toForm(initial) {
   }
 }
 
-export default function EventForm({ initial, applications, onSubmit, onCancel }) {
+export default function EventForm({ initial, applications, pending, onSubmit, onCancel }) {
   const formId = useId()
   const [form, setForm] = useState(() => toForm(initial))
   const [error, setError] = useState('')
@@ -138,11 +138,11 @@ export default function EventForm({ initial, applications, onSubmit, onCancel })
         </label>
       </div>
       <div className="form-actions">
-        <button type="button" className="btn-secondary" onClick={onCancel}>
+        <button type="button" className="btn-secondary" onClick={onCancel} disabled={pending}>
           Cancel
         </button>
-        <button type="submit" className="btn-primary" disabled={applications.length === 0}>
-          {form.id ? 'Save changes' : 'Add event'}
+        <button type="submit" className="btn-primary" disabled={pending || applications.length === 0}>
+          {pending ? 'Saving...' : form.id ? 'Save changes' : 'Add event'}
         </button>
       </div>
     </form>

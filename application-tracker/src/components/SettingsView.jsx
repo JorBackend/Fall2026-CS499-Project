@@ -1,3 +1,4 @@
+import Icon from './Icon'
 import PageHeader from './PageHeader'
 
 export default function SettingsView({ settings, applicationCount, eventCount, onChange, onReset }) {
@@ -19,7 +20,7 @@ export default function SettingsView({ settings, applicationCount, eventCount, o
             />
           </label>
           <p className="field-help">
-            The top bar currently shows <strong>{name}</strong>.
+            The profile icon in the top bar opens this page. The name is <strong>{name}</strong>.
           </p>
 
           <div className="toggle-row">
@@ -73,7 +74,10 @@ export default function SettingsView({ settings, applicationCount, eventCount, o
         </section>
 
         <aside className="panel section-card preview-card">
-          <p className="stat-label">Session preview</p>
+          <p className="stat-label">Profile</p>
+          <div className="profile-mark" aria-hidden="true">
+            <Icon name="user" />
+          </div>
           <p className="preview-name">{name}</p>
           <p>
             {settings.emailReminders
@@ -91,7 +95,7 @@ export default function SettingsView({ settings, applicationCount, eventCount, o
           <button type="button" className="btn-secondary" onClick={onReset}>
             Restore sample data
           </button>
-          <p className="field-help">Sample data lives in this browser session. A refresh brings the original set back.</p>
+          <p className="field-help">Puts the original sample applications and events back.</p>
         </aside>
       </div>
     </>

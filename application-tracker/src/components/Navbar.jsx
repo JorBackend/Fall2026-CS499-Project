@@ -1,34 +1,32 @@
+import { NavLink } from 'react-router-dom'
+import Icon from './Icon'
+
 const LINKS = [
-  ['dashboard', 'Dashboard'],
-  ['applications', 'Applications'],
-  ['calendar', 'Calendar'],
-  ['settings', 'Settings'],
+  ['/', 'Dashboard', true],
+  ['/applications', 'Applications', false],
+  ['/calendar', 'Calendar', false],
+  ['/settings', 'Settings', false],
 ]
 
-export default function Navbar({ activeView, displayName, onNavigate }) {
-  const active = activeView === 'details' ? 'applications' : activeView
+export default function Navbar({ displayName }) {
   const name = displayName.trim() || 'You'
 
   return (
     <header className="navbar">
-      <button type="button" className="brand" onClick={() => onNavigate('dashboard')}>
+      <NavLink to="/" end className="brand">
         Job Application Tracker
-      </button>
+      </NavLink>
       <div className="nav-right">
-        <span className="nav-user">{name}</span>
         <nav className="nav-links" aria-label="Primary">
-          {LINKS.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={active === id ? 'active' : undefined}
-              aria-current={active === id ? 'page' : undefined}
-              onClick={() => onNavigate(id)}
-            >
+          {LINKS.map(([to, label, end]) => (
+            <NavLink key={to} to={to} end={end}>
               {label}
-            </button>
+            </NavLink>
           ))}
         </nav>
+        <NavLink to="/settings" className="profile-link" aria-label={`Profile settings for ${name}`} title={name}>
+          <Icon name="user" />
+        </NavLink>
       </div>
     </header>
   )

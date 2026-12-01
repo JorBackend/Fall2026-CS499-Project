@@ -6,17 +6,23 @@ https://jorbackend.github.io/Fall2026-CS499-Project/
 
 ## Setup & Run Instructions
 
-The React app is in the `application-tracker` folder.
+From the repository root:
 
 ```bash
-cd application-tracker
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173/Fall2026-CS499-Project/
+`npm install` installs the React app and the API. `npm run dev` starts both:
 
-Vite is configured with `base: '/Fall2026-CS499-Project/'`, so the local dev server uses that same path. Other commands:
+- API: http://localhost:3001
+- App: http://localhost:5173/Fall2026-CS499-Project/
+
+The app path includes `/Fall2026-CS499-Project/` because that is the Vite `base` used for GitHub Pages. The dev server proxies `/api` to the API, so the browser talks to the backend through the same origin.
+
+The API stores data in an embedded PostgreSQL database (PGlite) under `server/data`. The file is created on the first start and seeded with sample applications and events. No separate database server has to be installed.
+
+Other commands, from `application-tracker`:
 
 ```bash
 npm run build     # production build in dist/
@@ -24,29 +30,57 @@ npm run preview   # preview the production build
 npm run deploy    # build and publish dist/ with gh-pages
 ```
 
-`npm run deploy` publishes the site to the `gh-pages` branch. GitHub Pages should use that branch at the root path.
+From the repository root, `npm run deploy` does the same publish. It updates the `gh-pages` branch. GitHub Pages should serve that branch from the site root.
 
-## Component Overview & Mock Data
+GitHub Pages hosts the React app only. The live site loads sample data when the API is not available, and a notice explains that. Create, update, and delete against the database by running the project locally.
 
-The interface is a set of functional components under `application-tracker/src/components`. `App.jsx` owns the mock data and the current view.
+## API and Database Overview
 
-- **Navbar** switches between Dashboard, Applications, Calendar, and Settings.
+The Express API is in `server/src`. Routes live in `applications.js`, `events.js`, and `settings.js`. `schema.sql` creates the tables, and `seed.js` loads the sample search on first start. Requests that fail validation return `400` with `{ "error": "..." }`. Missing records return `404`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | Check that the API is running |
+| GET | `/api/applications` | List applications |
+| GET | `/api/applications/:id` | Read one application |
+| POST | `/api/applications` | Add an application |
+| PUT | `/api/applications/:id` | Replace an application's editable fields |
+| PATCH | `/api/applications/:id` | Update status, notes, or other fields |
+| DELETE | `/api/applications/:id` | Delete an application and its events |
+| GET | `/api/events` | List interviews and follow-ups |
+| POST | `/api/events` | Add an event |
+| PUT | `/api/events/:id` | Replace an event |
+| PATCH | `/api/events/:id` | Update completion or notes |
+| DELETE | `/api/events/:id` | Delete an event |
+| GET | `/api/settings` | Read the display name and reminder settings |
+| PUT | `/api/settings` | Save settings |
+| POST | `/api/reset` | Replace stored data with the sample search |
+
+`applications` stores company, title, location, url, employment type, date applied, status, notes, and created/updated timestamps. Status values are Interested, Applied, Interviewing, Offer, Rejected, and Withdrawn.
+
+`events` stores the related application, type, title, date, time, medium, notes, and whether it is completed. Deleting an application deletes its events. Types are Interview, Phone screen, Recruiter call, Final round, Follow-up, and Reminder.
+
+`settings` stores one row: display name, reminder badges, reminder lead time, and whether rejected or withdrawn applications stay visible.
+
+The React app loads those three resources on startup, then uses the same routes when a person adds, edits, deletes, changes a status, schedules a follow-up, or saves settings. Saving shows a confirmation. A failed request shows an error and leaves the form open. While the first load is in progress, the page says it is loading.
+
+React Router switches between the dashboard (`/`), the application list (`/applications`), one application (`/applications/:id`), the calendar (`/calendar`), and settings (`/settings`). The profile control in the header is an icon that opens settings.
+
+## Component Overview
+
+The interface is a set of functional components under `application-tracker/src/components`. `App.jsx` loads the API data and renders the current route.
+
+- **Navbar** links to Dashboard, Applications, Calendar, and Settings, plus a profile icon.
 - **Dashboard** shows totals, the newest applications, and the next interviews or follow-ups.
 - **ApplicationsView** searches and filters the full list, and can edit or delete a row.
 - **ApplicationForm** adds or edits a company, role, location, posting URL, employment type, date, status, and notes.
 - **ApplicationDetails** changes status, saves interview notes, schedules a follow-up, and edits or deletes the application.
-- **CalendarView** shows a month grid and an agenda, with upcoming events beside it.
+- **CalendarView** shows a month grid. Choosing a day lists that day's events on the right.
 - **EventForm** and **EventDetail** add events and update their status or notes.
 - **SettingsView** changes the display name, reminder lead time, and whether rejected or withdrawn applications stay visible.
 - **StatCard**, **StatusBadge**, **PageHeader**, and **Modal** are shared pieces used across those screens.
 
-Mock applications and events are built in `application-tracker/src/data/mockData.js`. Dates are relative to the current day, so the dashboard and calendar still show upcoming items.
-
-An application stores `company`, `title`, `location`, `url`, `employmentType`, `dateApplied`, `status`, `notes`, and created/updated timestamps. Status values are Interested, Applied, Interviewing, Offer, Rejected, and Withdrawn.
-
-An event stores the related `applicationId`, `type`, `title`, `date`, `time`, `medium`, `notes`, and `completed`. Types are Interview, Phone screen, Recruiter call, Final round, Follow-up, and Reminder.
-
-Lists are drawn with `.map()`. Search, status chips, dashboard totals, and the calendar all use `.filter()`. Forms, filters, status changes, and deletes update React `useState`. Data lasts for the browser session; a refresh restores the sample set.
+Sample records are defined in `application-tracker/src/data/mockData.js`. The API seeds the database from that module, using dates relative to the current day. The same module is the fallback when the API cannot be reached.
 
 ## Project Description
 
@@ -75,7 +109,7 @@ Optional features may include user account registration, email or browser notifi
 
 Potential challenges include designing a database structure that keeps application details and interview records organized, validating user input, handling dates correctly, and keeping dashboard totals consistent when an application changes status. The project is feasible within approximately eight weeks because its main workflows are limited and can be developed incrementally. The initial version will not automatically submit job applications or connect to external job-board services.
 
-Milestone 2 is the interactive front-end prototype above. It does not include a backend or accounts.
+Milestone 3 connects the React interface to the Express API and the PostgreSQL database described above. Accounts are still out of scope. The interface is one person's application records.
 
 ## Initial UI Sketch
 

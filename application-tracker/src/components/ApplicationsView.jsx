@@ -42,7 +42,7 @@ export default function ApplicationsView({ applications, onAdd, onOpen, onEdit, 
         subtitle="Search, filter, and update every role in your search."
         action={
           <button type="button" className="btn-primary" onClick={onAdd}>
-            + Add Application
+            + Add application
           </button>
         }
       />
@@ -90,7 +90,7 @@ export default function ApplicationsView({ applications, onAdd, onOpen, onEdit, 
             <h2>No applications to show</h2>
             <p>Add a role you want to track, or turn closed applications back on in Settings.</p>
             <button type="button" className="btn-primary" onClick={onAdd}>
-              + Add Application
+              + Add application
             </button>
           </div>
         ) : visible.length === 0 ? (

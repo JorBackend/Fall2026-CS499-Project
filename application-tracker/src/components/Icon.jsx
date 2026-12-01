@@ -27,6 +27,15 @@ export default function Icon({ name }) {
     )
   }
 
+  if (name === 'user') {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="8" r="3.2" />
+        <path d="M5.2 19.2c1.3-2.8 3.6-4.2 6.8-4.2s5.5 1.4 6.8 4.2" />
+      </svg>
+    )
+  }
+
   return (
     <svg {...common}>
       <circle cx="12" cy="12" r="8.5" />

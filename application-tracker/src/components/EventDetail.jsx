@@ -62,8 +62,9 @@ export default function EventDetail({ event, application, today, onUpdate, onEdi
           type="button"
           className="btn-secondary"
           disabled={unchanged}
-          onClick={() => {
-            onUpdate(event.id, { notes: notes.trim() })
+          onClick={async () => {
+            const saved = await onUpdate(event.id, { notes: notes.trim() })
+            if (saved === false) return
             setNotes(notes.trim())
             setJustSaved(true)
           }}

@@ -4,7 +4,7 @@ import {
   isBeforeToday,
   todayISO,
   upcomingWeekday,
-} from '../utils/dates'
+} from '../utils/dates.js'
 
 export const STATUSES = ['Interested', 'Applied', 'Interviewing', 'Offer', 'Rejected', 'Withdrawn']
 
