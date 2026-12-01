@@ -34,7 +34,7 @@ npm run deploy    # build and publish dist/ with gh-pages
 
 From the repository root, `npm run deploy` does the same publish. It updates the `gh-pages` branch. GitHub Pages should serve that branch from the site root.
 
-GitHub Pages hosts the React app. The production build calls the Render API in `VITE_API_URL`, which reads and writes the Render Postgres database. The free API sleeps after 15 minutes and can take about a minute to wake. The page stays on the loading message while it retries.
+GitHub Pages hosts the React app. The production build calls https://job-tracker-api-1h09.onrender.com (`VITE_API_URL`), which reads and writes the Render Postgres database. The free API sleeps after 15 minutes and can take about a minute to wake. The page stays on the loading message while it retries.
 
 ## API and Database Overview
 
