@@ -2,8 +2,12 @@
   "private": true,
   "scripts": {
     "postinstall": "npm install --prefix server && npm install --prefix application-tracker",
+    "start": "npm start --prefix server",
     "dev": "concurrently -n api,web \"npm run dev --prefix server\" \"npm run dev --prefix application-tracker\"",
     "deploy": "npm run deploy --prefix application-tracker"
+  },
+  "engines": {
+    "node": "22.x"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

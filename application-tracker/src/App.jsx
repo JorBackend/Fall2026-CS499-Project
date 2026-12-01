@@ -20,6 +20,24 @@ import {
 import { nowStamp, startOfDay } from './utils/dates'
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
+const apiBase = import.meta.env.VITE_API_URL
+
+async function reachApi() {
+  const tries = apiBase ? 18 : 1
+  let lastError
+  for (let attempt = 0; attempt < tries; attempt += 1) {
+    try {
+      const health = await get('/api/health')
+      if (!health?.ok) throw Object.assign(new Error('The tracker API is still waking.'), { offline: true })
+      return
+    } catch (error) {
+      lastError = error
+      if (!error.offline || attempt === tries - 1) throw error
+      await new Promise((resolve) => setTimeout(resolve, 5000))
+    }
+  }
+  throw lastError
+}
 
 const INITIAL_SETTINGS = {
   displayName: 'Jonathan',
@@ -64,7 +82,7 @@ function Tracker() {
 
     async function load() {
       try {
-        await get('/api/health')
+        await reachApi()
       } catch {
         if (ignore) return
         setApplications(createInitialApplications())
@@ -442,7 +460,7 @@ function Tracker() {
         {source === 'loading' && (
           <div className="empty-panel panel">
             <h2>Loading your applications...</h2>
-            <p>Checking the tracker API.</p>
+            <p>{apiBase ? 'Waking the free API. This can take a minute.' : 'Checking the tracker API.'}</p>
           </div>
         )}
         {source === 'error' && (

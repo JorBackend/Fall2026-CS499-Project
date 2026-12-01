@@ -1,7 +1,9 @@
+const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+
 async function request(path, options = {}) {
   let response
   try {
-    response = await fetch(path, {
+    response = await fetch(`${apiBase}${path}`, {
       ...options,
       headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
@@ -20,7 +22,7 @@ async function request(path, options = {}) {
   if (!response.ok) {
     const error = new Error(body.error || 'Request failed.')
     error.status = response.status
-    error.offline = response.status === 502 || response.status === 504
+    error.offline = response.status === 502 || response.status === 503 || response.status === 504
     throw error
   }
   return body

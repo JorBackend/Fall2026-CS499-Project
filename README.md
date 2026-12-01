@@ -20,7 +20,9 @@ npm run dev
 
 The app path includes `/Fall2026-CS499-Project/` because that is the Vite `base` used for GitHub Pages. The dev server proxies `/api` to the API, so the browser talks to the backend through the same origin.
 
-The API stores data in an embedded PostgreSQL database (PGlite) under `server/data`. The file is created on the first start and seeded with sample applications and events. No separate database server has to be installed.
+Locally, the API uses an embedded PostgreSQL database (PGlite) under `server/data` unless `DATABASE_URL` is set. The file is created on the first start and seeded with sample applications and events.
+
+The deployed API uses a free Render Postgres database. `render.yaml` creates that database and the web service. The free database expires 30 days after it is created. Set `DATABASE_URL` to the Render external connection string if you want the local API to use the same online database.
 
 Other commands, from `application-tracker`:
 
@@ -32,7 +34,7 @@ npm run deploy    # build and publish dist/ with gh-pages
 
 From the repository root, `npm run deploy` does the same publish. It updates the `gh-pages` branch. GitHub Pages should serve that branch from the site root.
 
-GitHub Pages hosts the React app only. The live site loads sample data when the API is not available, and a notice explains that. Create, update, and delete against the database by running the project locally.
+GitHub Pages hosts the React app. The production build calls the Render API in `VITE_API_URL`, which reads and writes the Render Postgres database. The free API sleeps after 15 minutes and can take about a minute to wake. The page stays on the loading message while it retries.
 
 ## API and Database Overview
 

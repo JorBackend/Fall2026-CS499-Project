@@ -29,4 +29,4 @@ npm run deploy
 
 `npm run deploy` builds the app and publishes the `dist` folder to the `gh-pages` branch. The build also copies `index.html` to `404.html` so client-side routes load on GitHub Pages.
 
-The hosted site is the React app. Running the API locally is what reads and writes the database. If the API is down, the page says so and shows sample data.
+The hosted site calls the Render API from `VITE_API_URL`. That API stores records in the free Render Postgres database. Locally, the dev server proxies `/api` to the API on port 3001.
